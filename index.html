@@ -416,7 +416,9 @@
     animation-delay: calc(var(--i, 0) * 45ms);
     transition: transform .3s var(--ease-spring);
   }
-  .hist-row:hover { transform: translateZ(18px) rotateX(4deg); }
+  /* ไม่ขยับตำแหน่งตอนชี้ (เดิมยกขึ้น ทำให้หลุด hover แล้วเด้งวนไปมา) เปลี่ยนเป็นแค่เรืองขอบ */
+  .hist-row { transition: border-color .2s, box-shadow .2s; }
+  .hist-row:hover { border-color: rgba(251,191,36,0.35); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 0 rgba(6,10,20,0.9), 0 12px 24px -8px rgba(251,191,36,0.18); }
   @keyframes rowIn { from { opacity: 0; transform: rotateX(-70deg) translateY(-10px); } to { opacity: 1; transform: none; } }
   .hist-main { display: flex; justify-content: space-between; align-items: center; }
   .hist-left { display: flex; flex-direction: column; gap: 4px; }
@@ -1798,7 +1800,8 @@ async function saveRate(accountId, btn) {
   };
   const tilt = e => {
     const card = e.target.closest && e.target.closest('.luxe-card');
-    if (!card || card.querySelector('.viz3d') || e.target.closest('input,select,textarea')) { reset(); return; }
+    // ไม่เอียงการ์ดที่มีกราฟ 3D, รายการประวัติ, ฟอร์ม หรือการ์ดที่สูงมาก (ขอบจะแกว่งแรงจนอ่านยาก)
+    if (!card || card.querySelector('.viz3d, .history-list, input, select, textarea') || card.offsetHeight > 360) { reset(); return; }
     if (active !== card) { reset(); active = card; card.classList.add('tilting'); }
     const r = card.getBoundingClientRect();
     const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
@@ -1809,8 +1812,7 @@ async function saveRate(accountId, btn) {
     card.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
   };
   document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') tilt(e); }, { passive: true });
-  document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') tilt(e); }, { passive: true });
-  ['pointerup', 'pointercancel', 'scroll'].forEach(ev => document.addEventListener(ev, e => { if (ev !== 'pointerup' || e.pointerType !== 'mouse') reset(); }, { passive: true }));
+  document.addEventListener('scroll', reset, { passive: true });
   document.addEventListener('mouseleave', reset);
 })();
 
